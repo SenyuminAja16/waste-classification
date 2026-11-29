@@ -1,0 +1,2 @@
+file,label,id_objek,pred RAW + ML,yakin RAW + ML,p_plastik RAW + ML,p_kertas RAW + ML,p_kardus RAW + ML,pred PCD + ML,yakin PCD + ML,p_plastik PCD + ML,p_kertas PCD + ML,p_kardus PCD + ML,sepakat
+image-236 (1).png,,image-236 (1),kertas,0.62,0.19,0.62,0.19,kardus,0.53,0.16,0.31,0.53,False

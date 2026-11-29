@@ -3,6 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .env
+.env.*
+!.env.example
 
 data/
 cache/
@@ -10,3 +12,5 @@ models/*
 !models/.gitkeep
 
 docs_internal/
+
+*.py[cod]

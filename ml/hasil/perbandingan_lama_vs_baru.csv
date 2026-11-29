@@ -1,0 +1,9 @@
+,RAW + ML | SVM lama,RAW + ML | SVM baru,RAW + ML | Terpilih (random_forest),PCD + ML | SVM lama,PCD + ML | SVM baru,PCD + ML | Terpilih (random_forest)
+F1 latih,0.973,0.973,0.803,0.874,0.792,0.793
+F1 CV per foto,0.536,0.559,0.588,0.619,0.626,0.635
+Selisih latih-CV,0.437,0.414,0.215,0.256,0.165,0.158
+F1 CV per objek,0.586,0.6,0.608,0.652,0.646,0.645
+Recall plastik (CV),0.422,0.467,0.522,0.678,0.678,0.622
+Recall kertas (CV),0.57,0.605,0.651,0.581,0.605,0.64
+Recall kardus (CV),0.619,0.607,0.595,0.595,0.595,0.643
+F1 test per foto,0.701,0.643,0.547,0.708,0.687,0.603

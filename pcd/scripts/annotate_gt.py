@@ -4,9 +4,6 @@ import sys
 
 import cv2
 import matplotlib
-
-matplotlib.use("TkAgg")
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -24,10 +21,6 @@ HELP = (
     "Enter: simpan | s: lewati | q: keluar"
 )
 MODES = {"p": "poligon", "b": "kuas", "e": "penghapus"}
-
-for keymap in [name for name in plt.rcParams if name.startswith("keymap.")]:
-    plt.rcParams[keymap] = []
-plt.rcParams["toolbar"] = "None"
 
 
 def mask_path(object_id: str, view: str):
@@ -232,6 +225,11 @@ def annotate(
 
 def main() -> None:
     """Anotasi foto yang belum punya mask atau edit mask tertentu."""
+    # Diatur di sini, bukan saat import, supaya notebook yang memakai mask_path tidak ikut pindah ke jendela Tk.
+    matplotlib.use("TkAgg")
+    for keymap in [name for name in plt.rcParams if name.startswith("keymap.")]:
+        plt.rcParams[keymap] = []
+    plt.rcParams["toolbar"] = "None"
     selection = pd.read_csv(SELECTION_CSV)
     total = len(selection)
     edit = set(sys.argv[1:])

@@ -1,10 +1,10 @@
-"""Tampilan hasil perbandingan 4 skenario (dipisah dari app.py supaya bisa diuji)."""
+"""Tampilan hasil perbandingan 6 model (dipisah dari app.py supaya bisa diuji)."""
 import cv2
 import pandas as pd
 import streamlit as st
 
 from core.config import CLASS_INFO, CLASSES, SCENARIOS
-from demo.analysis import (REFERENSI, URUTAN, hasil_ok, nilai, paling_yakin, teks_analisis, terbaik_umum)
+from demo.analysis import BARIS, REFERENSI, hasil_ok, nilai, paling_yakin, teks_analisis, terbaik_umum
 from demo.predict import Result
 
 
@@ -54,27 +54,28 @@ def render_hasil(base, hasil, pcd, ood_info):
     ok = hasil_ok(hasil)
     banner(pen)
 
-    st.subheader("Perbandingan 4 skenario")
+    st.subheader("Perbandingan 6 model")
     sy, tu = paling_yakin(ok), terbaik_umum(ok)
-    cols = st.columns(len(URUTAN))
-    for col, sid in zip(cols, URUTAN):
-        lencana = []
-        if sid == sy and len(ok) > 1:
-            lencana.append("⭐ paling yakin untuk foto ini")
-        if sid == tu and len(ok) > 1:
-            lencana.append("🏆 F1 uji tertinggi")
-        with col:
-            kartu(sid, hasil[sid], lencana)
+    for input_, sids in BARIS.items():
+        st.markdown(f"**Input {input_}**")
+        for col, sid in zip(st.columns(len(sids)), sids):
+            lencana = []
+            if sid == sy and len(ok) > 1:
+                lencana.append("⭐ paling yakin untuk foto ini")
+            if sid == tu and len(ok) > 1:
+                lencana.append("🏆 F1 uji tertinggi")
+            with col:
+                kartu(sid, hasil[sid], lencana)
 
     st.subheader("Analisis")
     for t in teks_analisis(hasil, pen):
         st.markdown("- " + t)
 
     if ok:
-        baris = [{"Skenario": SCENARIOS[s].name.split(": ")[-1], "Prediksi": CLASS_INFO[r.label]["title"],
+        baris = [{"Model": SCENARIOS[s].name.split(": ")[-1], "Prediksi": CLASS_INFO[r.label]["title"],
                   "Keyakinan": f"{r.confidence * 100:.1f}%", "F1 uji (referensi)": f"{REFERENSI.get(s, {}).get('f1_test', float('nan')):.3f}"}
                  for s, r in ok.items()]
-        baris.append({"Skenario": "Gabungan (terbobot F1 uji)", "Prediksi": CLASS_INFO[pen.kelas]["title"],
+        baris.append({"Model": "Gabungan (terbobot F1 uji)", "Prediksi": CLASS_INFO[pen.kelas]["title"],
                       "Keyakinan": f"{pen.conf * 100:.1f}%", "F1 uji (referensi)": "-"})
         penuh(st.dataframe, pd.DataFrame(baris), hide_index=True)
 
@@ -89,8 +90,9 @@ def render_hasil(base, hasil, pcd, ood_info):
 
     with st.expander("Cara kerja dan keterbatasan"):
         st.markdown(
-            "- **4 skenario:** Raw atau PCD, masing-masing dengan Machine Learning (fitur warna, tekstur, dan bentuk) atau Deep Learning (CNN).\n"
-            "- **Prediksi gabungan:** rata-rata probabilitas keempat skenario, dibobot dengan F1 pada data uji.\n"
+            "- **6 model:** input Raw atau PCD, masing-masing dengan Machine Learning (Random Forest dengan fitur warna, tekstur, "
+            "dan bentuk) serta dua CNN Deep Learning (MobileNetV2 dan EfficientNet-B0).\n"
+            "- **Prediksi gabungan:** rata-rata probabilitas keenam model, dibobot dengan F1 pada data uji.\n"
             "- **'Sampah / bukan sampah' adalah perkiraan.** Model hanya dilatih pada plastik, kertas, dan kardus, "
             "jadi tidak pernah melihat contoh bukan-sampah. Penilaiannya memakai jarak fitur foto ke foto latih dan keyakinan model, "
             "sehingga bisa keliru (benda non-sampah yang mirip, atau sampah dengan latar sangat berbeda).\n"

@@ -6,8 +6,8 @@ Final Project PCD & Visi Komputer. Empat skenario dibandingkan:
 |---|---|---|
 | 1 | PCD + Machine Learning | `models/ml_pcd.joblib` |
 | 2 | Raw + Machine Learning | `models/ml_raw.joblib` |
-| 3 | PCD + Deep Learning | `models/dl_pcd.pt` |
-| 4 | Raw + Deep Learning | `models/dl_raw.pt` |
+| 3 | PCD + Deep Learning | `models/dl_pcd_mobilenet_v2.pt`, `models/dl_pcd_efficientnet_b0.pt` |
+| 4 | Raw + Deep Learning | `models/dl_raw_mobilenet_v2.pt`, `models/dl_raw_efficientnet_b0.pt` |
 
 ## Struktur proyek
 
@@ -59,10 +59,20 @@ Setelah `pcd/` atau `ml/features.py` berubah, tambahkan `--refresh` agar fitur d
 
 ## Demo
 
-Salin `best.pt` dari run DL terpilih ke `models/dl_raw.pt` dan `models/dl_pcd.pt` sesuai skenarionya. Demo membandingkan keempat skenario sekaligus; skenario yang modelnya belum ada ditampilkan sebagai belum tersedia.
+Demo membandingkan 6 model sekaligus: input Raw dan PCD, masing-masing dengan Machine Learning, MobileNetV2, dan EfficientNet-B0. Model yang filenya belum ada ditampilkan sebagai belum tersedia. Isi `models/` ikut di-commit supaya demo bisa di-deploy:
+
+| File | Sumber |
+|---|---|
+| `ml_raw.joblib`, `ml_pcd.joblib` | Random Forest dari `ml/hasil/model_skenario.joblib` (notebook `ml/klasifikasi_sampah_pcd2_1_ekspor.ipynb`) |
+| `dl_{raw,pcd}_{mobilenet_v2,efficientnet_b0}.pt` | `best.pt` dari eksperimen final `reports/dl/head3_full_finetune/` |
+| `ood_raw.joblib` | `uv run python -m ml.scripts.export_ood` |
 
 ```bash
 uv run --group dl streamlit run demo/app.py
 ```
+
+### Deploy ke Streamlit Community Cloud
+
+Di [share.streamlit.io](https://share.streamlit.io), pilih **Create app**, lalu isi repo ini, branch, dan main file `demo/app.py`. Di **Advanced settings**, pilih **Python 3.12**. Dependensi dibaca dari `demo/requirements.txt` (torch versi CPU), bukan dari `uv.lock`.
 
 Demo memakai urutan kelas dari `core/config.py` dan pipeline PCD yang sama dengan training.

@@ -10,6 +10,8 @@ data/
 cache/
 models/*
 !models/.gitkeep
+!models/*.pt
+!models/*.joblib
 reports/dl/**/*.pt
 
 docs_internal/

@@ -1,8 +1,12 @@
-"""Demo klasifikasi sampah: upload foto, lihat perbandingan 4 skenario, analisis, dan penilaian sampah / bukan sampah.
+"""Demo klasifikasi sampah: upload foto, lihat perbandingan 6 model, analisis, dan penilaian sampah / bukan sampah.
 
-Jalankan:  uv run streamlit run demo/app.py
+Jalankan:  uv run --group dl streamlit run demo/app.py
 """
 import hashlib
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # supaya `core`, `demo`, dll. bisa di-import saat deploy (tanpa install paket)
 
 import cv2
 import streamlit as st
@@ -15,8 +19,9 @@ from demo.predict import fitur_raw, model_available, predict_all
 from demo.ui import penuh, render_hasil
 
 st.set_page_config(page_title="Klasifikasi Sampah", page_icon="♻️", layout="wide")
-st.title("♻️ Klasifikasi Sampah: perbandingan 4 skenario")
-st.caption("Upload satu foto. Hasil Raw + ML, Raw + DL, PCD + ML, dan PCD + DL ditampilkan berdampingan, lengkap dengan analisisnya.")
+st.title("♻️ Klasifikasi Sampah: perbandingan 6 model")
+st.caption("Upload satu foto. Input Raw dan PCD masing-masing diklasifikasikan oleh Machine Learning, MobileNetV2, dan "
+           "EfficientNet-B0; hasilnya ditampilkan berdampingan, lengkap dengan analisisnya.")
 
 with st.sidebar:
     st.header("Status model")
@@ -40,11 +45,11 @@ with kiri:
     penuh(st.image, cv2.cvtColor(img, cv2.COLOR_BGR2RGB), caption="Foto yang diupload")
 with kanan:
     st.subheader("2. Prediksi")
-    jalan = penuh(st.button, "🔍 Prediksi dengan 4 skenario", type="primary")
+    jalan = penuh(st.button, "🔍 Prediksi dengan 6 model", type="primary")
 
 if jalan:
-    with st.spinner("Menjalankan 4 skenario (PCD dijalankan sekali)..."):
-        hasil, base, pcd = predict_all(img)
+    with st.spinner("Menjalankan 6 model (PCD dijalankan sekali)..."):
+        hasil, base, pcd = predict_all(img, URUTAN)
         try:
             info_ood = ood.skor(fitur_raw(base))
         except Exception:  # noqa: BLE001
@@ -57,4 +62,4 @@ if state and state["kunci"] == kunci:
     render_hasil(state["base"], state["hasil"], state["pcd"], state["ood"])
 else:
     with kanan:
-        st.info("Klik **Prediksi** untuk menjalankan keempat skenario.")
+        st.info("Klik **Prediksi** untuk menjalankan keenam model.")

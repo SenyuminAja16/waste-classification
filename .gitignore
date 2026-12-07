@@ -3,6 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .env
+.env.*
+!.env.example
 
 data/
 cache/
@@ -11,3 +13,5 @@ models/*
 reports/dl/**/*.pt
 
 docs_internal/
+
+*.py[cod]

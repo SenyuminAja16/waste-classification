@@ -106,3 +106,58 @@ def predict(scenario_id: int, img_bgr: np.ndarray, allow_demo: bool = False) -> 
 
     probs_d = {c: float(p) for c, p in zip(CLASSES, probs)}
     return Result(scenario_id, max(probs_d, key=probs_d.get), probs_d, is_demo, steps)
+
+
+# ======================================================================================
+# Perbandingan 4 skenario sekaligus (dipakai demo/app.py)
+# ======================================================================================
+@dataclass
+class Gagal:
+    """Skenario yang tidak bisa dijalankan (model belum ada, dependensi kurang, atau error)."""
+    scenario_id: int
+    alasan: str
+    kode: str = "error"   # "tidak_ada" | "dependensi" | "error"
+
+
+def fitur_raw(img_resized: np.ndarray) -> np.ndarray:
+    """Fitur RAW (47) untuk detektor 'bukan sampah'."""
+    return np.asarray(extract_features(img_resized))
+
+
+def predict_all(img_bgr: np.ndarray, urutan=(2, 4, 1, 3)):
+    """Jalankan semua skenario pada satu foto. PCD hanya dijalankan SEKALI dan dipakai bersama.
+
+    Mengembalikan (hasil, base, pcd): hasil = {id_skenario: Result | Gagal}.
+    """
+    base = resize_43(img_bgr)
+    pcd, pcd_err = None, None
+    if any(SCENARIOS[s].use_pcd and model_available(s) for s in urutan):
+        try:
+            pcd = run_pcd(base)
+        except Exception as e:  # noqa: BLE001
+            pcd_err = e
+
+    hasil = {}
+    for sid in urutan:
+        sc = SCENARIOS[sid]
+        path = model_path(sid)
+        if not path.exists():
+            hasil[sid] = Gagal(sid, f"Model belum tersedia (`models/{path.name}`).", "tidak_ada")
+            continue
+        try:
+            if sc.use_pcd:
+                if pcd is None:
+                    raise RuntimeError(f"PCD gagal dijalankan: {pcd_err}")
+                inp, mask = pcd["segmented"], pcd["mask"]
+            else:
+                inp, mask = base, None
+            probs = _predict_ml(path, inp, mask) if sc.kind == "ml" else _predict_dl(path, inp)
+            probs_d = {c: float(p) for c, p in zip(CLASSES, probs)}
+            hasil[sid] = Result(sid, max(probs_d, key=probs_d.get), probs_d, False, pcd if sc.use_pcd else {})
+        except ImportError:
+            hasil[sid] = Gagal(sid, "Butuh `torch` dan `torchvision` untuk skenario Deep Learning.", "dependensi")
+        except NotImplementedError as e:
+            hasil[sid] = Gagal(sid, f"Bagian belum diisi: {e}", "error")
+        except Exception as e:  # noqa: BLE001
+            hasil[sid] = Gagal(sid, f"Gagal: {e}", "error")
+    return hasil, base, pcd

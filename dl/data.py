@@ -15,12 +15,15 @@ PHOTO_COLUMNS = ["object_id", "raw_path", "label", "split"]
 CLASS_INDEX = {label: i for i, label in enumerate(CLASSES)}
 
 
-def read_photos(path: Path) -> pd.DataFrame:
+def read_photos(path: Path, tambahan: bool = False) -> pd.DataFrame:
     photos = pd.read_csv(path, dtype=str)
     missing = set(PHOTO_COLUMNS) - set(photos.columns)
     if missing:
         raise ValueError(f"Kolom metadata belum lengkap: {', '.join(sorted(missing))}.")
     photos = photos.loc[photos["split"].notna(), PHOTO_COLUMNS].reset_index(drop=True)
+    if tambahan:
+        from dataset.tambahan import read_tambahan
+        photos = pd.concat([photos, read_tambahan()[PHOTO_COLUMNS]], ignore_index=True)
     if photos.isna().any().any() or not photos["label"].isin(CLASSES).all():
         raise ValueError("Metadata berisi ID, path atau kelas yang tidak valid.")
     if not photos["split"].isin(["train", "val", "test"]).all():

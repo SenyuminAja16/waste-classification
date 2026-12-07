@@ -27,6 +27,7 @@ from pathlib import Path
 import cv2
 import joblib
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -36,9 +37,10 @@ from sklearn.decomposition import PCA
 from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict, cross_val_score
 from sklearn.preprocessing import StandardScaler
 
-from core.config import CLASSES, MODELS_DIR, REPORTS_DIR, ROOT, SCENARIOS, SEED, SPLIT_CSV
+from core.config import CLASSES, METADATA_CSV, MODELS_DIR, REPORTS_DIR, ROOT, SCENARIOS, SEED
 from core.image import load_image, resize_43
 from ml import features as F
+from ml.data import read_metadata
 from ml.features import build_features
 from ml.models import candidates
 from pcd.pipeline import run_pcd
@@ -170,7 +172,7 @@ def timing(tag, df, model, n=30):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", choices=["pcd", "raw", "both"], default="both")
-    ap.add_argument("--split", type=Path, default=SPLIT_CSV)
+    ap.add_argument("--split", type=Path, default=METADATA_CSV, help="data/metadata.csv")
     ap.add_argument("--seeds", type=int, default=5, help="jumlah seed untuk CV berulang")
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--include-test", action="store_true",
@@ -180,7 +182,7 @@ def main():
     if not a.split.exists():
         sys.exit(f"{a.split} belum ada. Jalankan dulu: python -m dataset.scripts.prepare_dataset")
     OUT.mkdir(parents=True, exist_ok=True)
-    df = pd.read_csv(a.split)
+    df = read_metadata(a.split)
     y = df.kelas.map(CLASSES.index).to_numpy()
     g = df.id_objek.to_numpy()
     dev = df.subset.isin(["train", "val"]).to_numpy()

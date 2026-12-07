@@ -46,14 +46,23 @@ Training memilih `best.pt` berdasarkan F1 macro validation. Folder run juga beri
 
 ## Machine Learning
 
-`ml/features.py` dan `ml/models.py` berisi kontrak ekstraksi fitur dan kandidat model yang perlu diimplementasikan. Script di `ml/scripts/` masih membaca format split sebelumnya. Pemetaan ke `data/metadata.csv` tersedia di [panduan migrasi](docs/panduan-data.md#pindah-dari-format-lama).
+Fitur (`ml/features.py`: warna HSV, tekstur GLCM + LBP, bentuk) dan kandidat model (`ml/models.py`: SVM RBF, SVM linear, Random Forest) sudah terisi. Script ML membaca `data/metadata.csv` lewat `ml/data.py`.
+
+```bash
+uv run python -m ml.scripts.train_ml --eval-on val   # latih skenario 1 dan 2 -> models/ml_pcd.joblib, models/ml_raw.joblib
+uv run python -m ml.scripts.export_ood               # detektor "bukan sampah" -> models/ood_raw.joblib
+uv run python -m ml.scripts.analyze_ml               # CV, ablation, foto salah
+uv run python -m ml.scripts.train_ml                 # di AKHIR saja: skor test
+```
+
+Setelah `pcd/` atau `ml/features.py` berubah, tambahkan `--refresh` agar fitur dihitung ulang. Model ML lama harus dilatih ulang kalau PCD berubah.
 
 ## Demo
 
-Untuk memakai hasil eksperimen DL, salin `best.pt` dari run yang dipilih ke `models/dl_raw.pt` atau `models/dl_pcd.pt` sesuai skenarionya.
+Salin `best.pt` dari run DL terpilih ke `models/dl_raw.pt` dan `models/dl_pcd.pt` sesuai skenarionya. Demo membandingkan keempat skenario sekaligus; skenario yang modelnya belum ada ditampilkan sebagai belum tersedia.
 
 ```bash
 uv run --group dl streamlit run demo/app.py
 ```
 
-Demo memakai urutan kelas dari `core/config.py` dan pipeline PCD yang sama dengan training. Saat checkpoint belum tersedia, mode demo menampilkan hasil simulasi.
+Demo memakai urutan kelas dari `core/config.py` dan pipeline PCD yang sama dengan training.

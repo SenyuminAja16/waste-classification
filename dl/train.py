@@ -92,6 +92,7 @@ def train_scenario(config, photos, scenario, device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="konfigurasi YAML eksperimen")
+    parser.add_argument("--tambahan", action="store_true", help="ikutkan data/tambahan dari demo (hanya ke train)")
     args = parser.parse_args()
 
     try:
@@ -101,7 +102,7 @@ def main():
         metadata = ROOT / config["data"]["metadata"]
         if not metadata.is_file():
             raise ValueError(f"{metadata} belum ada. Jalankan dulu python -m dataset.scripts.prepare_dataset.")
-        photos = read_photos(metadata)
+        photos = read_photos(metadata, tambahan=args.tambahan)
         scenario = config["data"]["scenario"]
         for tag in ("raw", "pcd") if scenario == "both" else (scenario,):
             train_scenario(config, photos, tag, device)

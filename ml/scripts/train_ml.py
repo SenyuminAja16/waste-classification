@@ -21,8 +21,9 @@ import pandas as pd
 from sklearn.metrics import f1_score
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, cross_val_predict
 
-from core.config import CLASSES, MODELS_DIR, SCENARIOS, SEED, SPLIT_CSV
+from core.config import CLASSES, METADATA_CSV, MODELS_DIR, SCENARIOS, SEED
 from core.evaluate import evaluate, print_metrics, save_report
+from ml.data import read_metadata
 from ml.features import build_features
 from ml.models import candidates
 
@@ -78,14 +79,14 @@ def run(tag, df, refresh, eval_on):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", choices=["pcd", "raw", "both"], default="both")
-    ap.add_argument("--split", type=Path, default=SPLIT_CSV)
+    ap.add_argument("--split", type=Path, default=METADATA_CSV, help="data/metadata.csv")
     ap.add_argument("--refresh", action="store_true", help="hitung ulang fitur (abaikan cache)")
     ap.add_argument("--eval-on", choices=["val", "test"], default="test",
                     help="subset untuk laporan metrik. Pakai 'val' selama tuning agar test tetap bersih.")
     a = ap.parse_args()
     if not a.split.exists():
         sys.exit(f"{a.split} belum ada. Jalankan dulu: python -m dataset.scripts.prepare_dataset")
-    df = pd.read_csv(a.split)
+    df = read_metadata(a.split)
     try:
         for tag in (["pcd", "raw"] if a.scenario == "both" else [a.scenario]):
             run(tag, df, a.refresh, a.eval_on)

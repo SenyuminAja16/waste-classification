@@ -1,0 +1,14 @@
+# Dependensi untuk deploy demo di Streamlit Community Cloud (dibaca karena satu folder dengan entrypoint demo/app.py).
+# Torch versi CPU (server deploy tidak punya GPU, dan wheel CPU jauh lebih kecil dari versi CUDA).
+# Wheel ditulis langsung untuk Python 3.12 / Linux x86_64: pilih Python 3.12 saat deploy.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl
+streamlit==1.67.0
+numpy==2.5.5
+pandas==3.1.1
+opencv-python-headless==5.1.0.95
+scikit-image==0.26.0
+scikit-learn==1.9.1
+joblib==1.6.0
+pillow==13.0.0
+python-dotenv==1.2.4

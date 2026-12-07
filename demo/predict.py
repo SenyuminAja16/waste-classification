@@ -1,4 +1,4 @@
-"""Inference untuk 4 skenario (dipakai app.py)."""
+"""Inference untuk 6 model: 2 ML + 4 DL (dipakai app.py)."""
 import hashlib
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -61,7 +61,7 @@ def _predict_ml(path: Path, img, mask) -> np.ndarray:
     return out
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def _load_dl(path: Path, _mtime_ns: int):
     from dl.utils import load_checkpoint
 
@@ -109,7 +109,7 @@ def predict(scenario_id: int, img_bgr: np.ndarray, allow_demo: bool = False) -> 
 
 
 # ======================================================================================
-# Perbandingan 4 skenario sekaligus (dipakai demo/app.py)
+# Perbandingan semua model sekaligus (dipakai demo/app.py)
 # ======================================================================================
 @dataclass
 class Gagal:
@@ -124,7 +124,7 @@ def fitur_raw(img_resized: np.ndarray) -> np.ndarray:
     return np.asarray(extract_features(img_resized))
 
 
-def predict_all(img_bgr: np.ndarray, urutan=(2, 4, 1, 3)):
+def predict_all(img_bgr: np.ndarray, urutan=tuple(SCENARIOS)):
     """Jalankan semua skenario pada satu foto. PCD hanya dijalankan SEKALI dan dipakai bersama.
 
     Mengembalikan (hasil, base, pcd): hasil = {id_skenario: Result | Gagal}.
